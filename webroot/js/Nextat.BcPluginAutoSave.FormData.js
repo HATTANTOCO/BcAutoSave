@@ -110,7 +110,7 @@ var Nextat;
                 this.initialSnapshot = JSON.stringify(this.collectFormData());
 
                 if (this.isRestorable()) {
-                    if (confirm('自動保存データがあります。復元しますか？')) {
+                    if (confirm('未保存の入力データがあります。復元しますか？\n（「キャンセル」を押すと未保存データは削除されます）')) {
                         this.restore();
                     } else {
                         this.remove();
@@ -246,7 +246,7 @@ var Nextat;
 
                     this.data = value;
                     this.updateElements();
-                    this.log('保存データを復元しました');
+                    this.log('入力データを復元しました');
                     return true;
                 } catch (e) {
                     console.error('[BcAutoSave] restore error:', e);
