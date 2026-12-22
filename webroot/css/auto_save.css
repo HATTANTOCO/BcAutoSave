@@ -1,0 +1,17 @@
+@charset "UTF-8";
+/**
+ * auto_save.css
+ *
+ * 自動保存設定画面用スタイルシート
+ *
+ * @package    BcAutoSave
+ * @subpackage webroot.css
+ * @copyright  Copyright 2014 - , Nextat Inc. <https://nextat.co.jp>
+ * @author     Nextat Inc. <https://nextat.co.jp>
+ * @license    MIT License
+ */
+#countval {
+	width: 50px;
+	min-width: 50px;
+	text-align: center;
+}
