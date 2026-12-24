@@ -17,7 +17,7 @@ return [
     'type' => 'Plugin',
     'title' => '自動保存',
     'description' => '固定ページ・ブログの登録・編集画面で入力中のデータを自動保存・復元する',
-    'author' => 'Nextat Inc. / HATTANTOCO',
+    'author' => 'Nextat Inc. / HATTA',
     'url' => 'https://hattantoco.com',
     'installMessage' => 'インストールしますか？',
     'adminLink' => [
