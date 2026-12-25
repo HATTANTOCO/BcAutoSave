@@ -126,19 +126,33 @@ var Nextat;
             };
 
             /**
-             * BurgerEditor が管理している本文フィールドかどうかを判定する
+             * 指定されたフィールド名に対応する要素が BurgerEditor に管理されているか判定する
              *
              * @param {string} name
              * @returns {boolean}
              */
             FormData.prototype.isBurgerEditorField = function(name) {
-                if (name !== 'detail' && name !== 'contents') {
-                    return false;
-                }
                 if (typeof CKEDITOR !== 'undefined' && Object.keys(CKEDITOR.instances || {}).length > 0) {
                     return false;
                 }
-                return Boolean(this.form.querySelector('[class*="bge-"], [id*="bge-"]'));
+
+                var target = null;
+                var elements = this.form.elements;
+                for (var i = 0; i < elements.length; i++) {
+                    if (elements[i].name === name) {
+                        target = elements[i];
+                        break;
+                    }
+                }
+                if (!target) {
+                    return false;
+                }
+
+                var container = target.closest('.bca-form-table__input, td, div') || target.parentElement;
+                return Boolean(
+                    (target.id && target.id.indexOf('bge-') !== -1) ||
+                    (container && container.querySelector('[class*="bge-"], [id*="bge-"]'))
+                );
             };
 
             /**
@@ -211,8 +225,12 @@ var Nextat;
              * ストレージ上の保存データを削除する
              */
             FormData.prototype.remove = function () {
-                this.storage.remove(this.key);
-                this.log('保存データを削除しました');
+                try {
+                    this.storage.remove(this.key);
+                    this.log('保存データを削除しました');
+                } catch (e) {
+                    console.error('[BcAutoSave] remove error:', e);
+                }
             };
 
             /**
@@ -221,15 +239,20 @@ var Nextat;
              * @returns {boolean}
              */
             FormData.prototype.isRestorable = function() {
-                var value = this.storage.get(this.key);
-                if (!value || value === 'undefined' || !Array.isArray(value) || value.length === 0) {
+                try {
+                    var value = this.storage.get(this.key);
+                    if (!value || value === 'undefined' || !Array.isArray(value) || value.length === 0) {
+                        return false;
+                    }
+                    if (JSON.stringify(value) === this.initialSnapshot) {
+                        this.storage.remove(this.key);
+                        return false;
+                    }
+                    return true;
+                } catch (e) {
+                    console.error('[BcAutoSave] isRestorable error:', e);
                     return false;
                 }
-                if (JSON.stringify(value) === this.initialSnapshot) {
-                    this.storage.remove(this.key);
-                    return false;
-                }
-                return true;
             };
 
             /**
