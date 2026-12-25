@@ -10,11 +10,30 @@
  * @author     Nextat Inc. <https://nextat.co.jp> (Original)
  * @author     HATTA <https://hattantoco.com> (baserCMS 5 Migration)
  * @license    MIT License
- * @link       https://github.com/HATTANTOCO
+ * @link       https://github.com
  */
 var Nextat;
 (function (Nextat) {
     (function (BcPluginAutoSave) {
+        var bgeConfirmResult = null;
+        var origConfirm = window.confirm;
+        var isConfirmHooked = true;
+
+        window.confirm = function(message) {
+            var res = origConfirm.call(window, message);
+            if (isConfirmHooked) {
+                bgeConfirmResult = res;
+            }
+            return res;
+        };
+
+        var restoreOrigConfirm = function() {
+            if (isConfirmHooked) {
+                window.confirm = origConfirm;
+                isConfirmHooked = false;
+            }
+        };
+
         var FormData = (function () {
             /**
              * @param {Object} config
@@ -109,16 +128,34 @@ var Nextat;
 
                 this.initialSnapshot = JSON.stringify(this.collectFormData());
 
-                if (this.isRestorable()) {
-                    if (confirm('未保存の入力データがあります。復元しますか？\n（「キャンセル」を押すと未保存データは削除されます）')) {
-                        this.restore();
-                    } else {
-                        this.remove();
-                    }
-                }
-                this.startSaving();
-
                 var _this = this;
+                var finalizeInit = function() {
+                    restoreOrigConfirm();
+
+                    if (_this.isRestorable()) {
+                        if (bgeConfirmResult === true) {
+                            _this.restore();
+                        } else if (bgeConfirmResult === false) {
+                            _this.remove();
+                        } else {
+                            if (confirm('未保存の入力データがあります。復元しますか？\n（「キャンセル」を押すと未保存データは削除されます）')) {
+                                _this.restore();
+                            } else {
+                                _this.remove();
+                            }
+                        }
+                    }
+                    _this.startSaving();
+                };
+
+                if (document.readyState === 'complete') {
+                    setTimeout(finalizeInit, 100);
+                } else {
+                    window.addEventListener('load', function() {
+                        setTimeout(finalizeInit, 100);
+                    });
+                }
+
                 jQuery(this.form).on('submit', function() {
                     _this.stopSaving();
                     _this.remove();
